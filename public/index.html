@@ -13,6 +13,16 @@
 </head>
 <body>
 
+<!-- Loading screen: the logo on the app's purple, shown from the
+     first paint until the app (or the sign-in card) is ready.
+     app.js fades it out; a no-JS page never traps anyone behind
+     it, and app.js also force-hides it after a few seconds. -->
+<div id="splash" class="splash" aria-hidden="true">
+  <img class="splash-logo" src="/icons/logo.svg" alt="">
+  <div class="splash-name">LicketySplit</div>
+</div>
+<noscript><style>#splash { display: none; }</style></noscript>
+
 <!-- Signed-out: sign-in card -->
 <div id="auth-view" class="auth-wrap" hidden>
   <div class="auth-card">

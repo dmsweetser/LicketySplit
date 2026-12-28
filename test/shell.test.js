@@ -60,3 +60,20 @@ test('share + install: the day-picture share and the PWA install option exist', 
   assert.match(appJs, /navigator\.share/);
   assert.match(appJs, /beforeinstallprompt/);
 });
+
+test('splash + icons: the logo is the loading screen and the PWA icon', () => {
+  const appJs = fs.readFileSync(path.join(pub, 'js', 'app.js'), 'utf8');
+  const manifest = fs.readFileSync(path.join(pub, 'manifest.webmanifest'), 'utf8');
+  // Loading screen: the splash overlay carries the logo and the
+  // app fades it out once a view is ready.
+  assert.match(html, /id="splash"/);
+  assert.match(html, /class="splash-logo" src="\/icons\/logo\.svg"/);
+  assert.match(appJs, /function hideSplash/);
+  // Home icon: the SVG itself is a manifest icon, backed by PNG
+  // renders of the same artwork (real files, not placeholders).
+  assert.match(manifest, /\/icons\/logo\.svg/);
+  for (const f of ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']) {
+    const { size } = fs.statSync(path.join(pub, 'icons', f));
+    assert.ok(size > 5000, `${f} should be a real render of the logo, got ${size} bytes`);
+  }
+});

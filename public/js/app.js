@@ -67,10 +67,26 @@ const qty = (n) => F.translateQuantity(n, state.format);
 
 /* ---------------- Auth ---------------- */
 
+/* The loading screen (the logo on purple in index.html) stays up
+   until a real view is ready: the sign-in card, or the app with
+   its first day loaded. A timer force-hides it as a backstop so
+   no failure can ever trap the user behind it. */
+let splashHidden = false;
+function hideSplash() {
+  if (splashHidden) return;
+  splashHidden = true;
+  const el = $('splash');
+  if (!el) return;
+  el.classList.add('done');
+  setTimeout(() => el.remove(), 450);
+}
+setTimeout(hideSplash, 6000);
+
 function showAuth() {
   state.user = null;
   $('app-view').hidden = true;
   $('auth-view').hidden = false;
+  hideSplash();
 }
 
 function showApp() {
@@ -102,6 +118,7 @@ async function enterApp() {
   $('account-email').textContent = state.user.email;
   await loadData();
   await loadJournal(state.currentDate);
+  hideSplash();
 }
 
 async function loadData() {

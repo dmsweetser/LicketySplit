@@ -93,6 +93,39 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-brig
   font-size: 1.1rem;
 }
 
+/* ---------- loading screen ---------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: linear-gradient(180deg, #2a0439 0%, var(--bg) 220px) var(--bg);
+  transition: opacity 0.35s ease;
+}
+.splash.done { opacity: 0; pointer-events: none; }
+.splash-logo {
+  width: 148px;
+  height: auto;
+  animation: splash-pulse 1.6s ease-in-out infinite;
+}
+.splash-name {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+@keyframes splash-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.045); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo { animation: none; }
+}
+
 /* ---------- sign-in ---------- */
 /* The hidden attribute must always win. .auth-wrap sets
    display:flex, which silently outranks the browser's built-in
