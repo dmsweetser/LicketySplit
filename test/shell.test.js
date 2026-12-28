@@ -69,6 +69,7 @@ test('splash + icons: the logo is the loading screen and the PWA icon', () => {
   assert.match(html, /id="splash"/);
   assert.match(html, /class="splash-logo" src="\/icons\/logo\.svg"/);
   assert.match(appJs, /function hideSplash/);
+  assert.match(appJs, /SPLASH_MIN_MS = 2500/);
   // Home icon: the SVG itself is a manifest icon, backed by PNG
   // renders of the same artwork (real files, not placeholders).
   assert.match(manifest, /\/icons\/logo\.svg/);

@@ -69,18 +69,34 @@ const qty = (n) => F.translateQuantity(n, state.format);
 
 /* The loading screen (the logo on purple in index.html) stays up
    until a real view is ready: the sign-in card, or the app with
-   its first day loaded. A timer force-hides it as a backstop so
-   no failure can ever trap the user behind it. */
+   its first day loaded. It also stays up for a minimum stretch
+   (Daniel asked for a longer load, Dec 28, 2026) so the logo
+   actually registers instead of flashing past. A timer
+   force-hides it as a backstop so no failure can ever trap the
+   user behind it. */
+const SPLASH_MIN_MS = 2500;
+const splashStart = Date.now();
 let splashHidden = false;
+let splashTimer = null;
 function hideSplash() {
+  if (splashHidden || splashTimer) return;
+  const wait = SPLASH_MIN_MS - (Date.now() - splashStart);
+  if (wait > 0) {
+    splashTimer = setTimeout(hideSplashNow, wait);
+    return;
+  }
+  hideSplashNow();
+}
+function hideSplashNow() {
   if (splashHidden) return;
   splashHidden = true;
+  if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
   const el = $('splash');
   if (!el) return;
   el.classList.add('done');
   setTimeout(() => el.remove(), 450);
 }
-setTimeout(hideSplash, 6000);
+setTimeout(hideSplashNow, 6000);
 
 function showAuth() {
   state.user = null;
