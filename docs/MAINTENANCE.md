@@ -158,55 +158,54 @@ npm test
 If you change `public/js/format.js`, the format tests are the
 spec — make them pass before anything ships.
 
-## 6. Going live (when the domain exists)
+## 6. Where it runs, and what a real domain changes
 
-The app is packaged but **not deployed**. It is meant to share the
-**UsefulThings droplet** (162.243.226.59) with MyCashDot, as its
-own compose project in its own directory, behind the same Caddy.
-MyCashDot's `docs/OPERATIONS.md` describes the shared-host layout;
-the one structural change that has not happened yet is moving
-Caddy onto a shared external Docker network — that move belongs
-to this go-live, so MyCashDot keeps working untouched until then.
+**The app is live** (since Dec 28, 2026) on the **UsefulThings
+droplet** (162.243.226.59), sharing the host with MyCashDot as
+its own compose project in `/opt/licketysplit`, behind the shared
+Caddy. It has **no domain of its own yet**, so it answers at:
 
-Steps:
+**https://162-243-226-59.sslip.io**
 
-1. **Domain + DNS.** Point the domain (an A record for the root,
-   or the subdomain you choose) at `162.243.226.59`. Wait for it
-   to resolve (`dig +short <domain>` should print the IP).
-2. **Verify the sending domain in Resend** (if it is a new one):
-   add the SPF/DKIM records Resend shows you; set `MAIL_FROM` to
-   an address on it.
-3. **On the droplet, one time only — the shared network + Caddy
-   move** (skip if already done): create the network
-   (`docker network create usefulthings`), then update MyCashDot's
-   compose so its Caddy service joins `usefulthings` as an
-   additional network, and redeploy MyCashDot. Confirm
-   mycashdot.com still answers before going on.
-4. **Place the code** at `/opt/licketysplit` on the droplet (same
-   `git archive` habit as MyCashDot: export the committed tree,
-   never a working copy with `.env` or `node_modules` in it).
-5. **Write `/opt/licketysplit/.env`** (chmod 600) from
-   `.env.example`: `NODE_ENV=production`, `APP_BASE_URL=https://<domain>`,
-   a fresh `CODE_HASH_SECRET`, the Resend key, `MAIL_FROM`.
-   `MOCK_MODE` stays unset.
-6. **Build and start:** `docker compose up -d --build` in
-   `/opt/licketysplit`. The app listens on 8080 inside the
-   `usefulthings` network only — it publishes no host port.
-7. **Add the Caddy block** from `docs/Caddyfile.snippet` (with the
-   real domain) to the droplet's shared Caddyfile and reload
-   Caddy. Caddy fetches the Let's Encrypt certificate itself.
-8. **Verify, in this order:** `https://<domain>/healthz` returns
-   `{"ok":true}`; the sign-in page loads; request a code and
-   confirm the email arrives (check spam once — a fresh sending
-   domain sometimes lands there); sign in; add a food; plan
-   tomorrow; install the PWA on a phone and confirm it opens.
-9. **Backups** (§7) — set the nightly copy up the same day, not
-   "later".
+— an sslip.io hostname that resolves to the droplet's IP. Because
+it is a real hostname, Caddy holds a real Let's Encrypt
+certificate for it, the session cookies are Secure, and the PWA
+installs — everything behaves exactly as it will on a real
+domain. Its `.env` on the box uses a `MAIL_FROM` on the
+mycashdot.com domain (already verified in Resend for MyCashDot);
+codes send from `LicketySplit <no-reply@mycashdot.com>`.
 
-Resource note: the droplet is small (≈460 MB RAM total, ≈2 GB
-disk free when this was written, most of it MyCashDot's). This app
-idles at a few tens of MB; watch `docker stats` and
-`df -h` after the first week.
+The one-time shared-host setup is already done: the external
+Docker network `usefulthings` exists, MyCashDot's Caddy is
+attached to it (MyCashDot's `docs/OPERATIONS.md` records the
+state, and the droplet keeps the current compose/Caddyfile as
+`/root/compose.r65.keep` and `/root/Caddyfile.r65.keep`).
+
+**When the app gets its own domain**, the change is small:
+
+1. **DNS**: point the domain (A record) at `162.243.226.59` and
+   wait for it to resolve.
+2. **Caddy**: in the droplet's Caddyfile, replace the
+   `162-243-226-59.sslip.io` block's name with the domain (the
+   block in `docs/Caddyfile.snippet` is the shape), validate
+   (`caddy validate`), reload. Caddy fetches the new certificate
+   itself. Keep the sslip block too if you want both names to work.
+3. **`.env`**: set `APP_BASE_URL=https://<domain>` and restart the
+   app (`docker compose up -d`). Optionally verify the new domain
+   in Resend and move `MAIL_FROM` onto it the same way.
+4. **Verify**: `/healthz`, the sign-in page, a real code email,
+   the PWA install — and that mycashdot.com still answers.
+
+For reference, the original deployment (Dec 28, 2026) was:
+code exported by `git archive` to `/opt/licketysplit` (never a
+working copy — no `.env` or `node_modules` in it), `.env` written
+on the box (chmod 600; fresh `CODE_HASH_SECRET` generated there;
+`RESEND_API_KEY` copied from MyCashDot's `.env` on the box, never
+printed), `docker compose up -d --build`, the Caddy block added
+and reloaded, then the same verifications. Headroom at the time:
+≈3.1 GB disk free after the build, the app idling at a few tens
+of MB of RAM — check `docker stats` and `df -h` now and then;
+the droplet is small and disk is the tighter resource.
 
 ## 7. Backups, updates, and the service-worker rule
 

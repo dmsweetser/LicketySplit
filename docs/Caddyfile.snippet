@@ -1,13 +1,12 @@
-# Caddy block for LicketySplit — NOT YET IN USE.
+# Caddy block for LicketySplit — IN USE since Dec 28, 2026, in
+# the droplet's shared Caddyfile (kept on the box as
+# /root/Caddyfile.r65.keep). The app has no domain of its own yet,
+# so it answers on the sslip.io name for the droplet IP — a real
+# hostname, so Caddy holds a real Let's Encrypt certificate.
+# When the app gets its own domain, add (or swap in) the same
+# block with that name; see docs/MAINTENANCE.md §6.
 #
-# When the app gets its domain, this block joins the droplet's
-# shared Caddyfile (the one MyCashDot's Caddy serves from), with
-# the domain replaced. Caddy must be attached to the shared
-# external Docker network `usefulthings` so the name
-# licketysplit-app-1 resolves — see docs/MAINTENANCE.md,
-# "Going live", step by step.
-#
-# licketysplit.example.com {
+# 162-243-226-59.sslip.io {
 #   encode zstd gzip
 #   reverse_proxy licketysplit-app-1:8080
 # }

@@ -13,9 +13,13 @@ with passwordless email-code sign-in, data stored server-side per
 account, and an installable PWA shell — so the planner works the
 same on every device and the data survives the browser.
 
-Repository: `dmsweetser/LicketySplit` · Status: **built, not yet
-deployed** (waiting on a domain — see
-[docs/MAINTENANCE.md](docs/MAINTENANCE.md)).
+Repository: `dmsweetser/LicketySplit` · Status: **live since
+Dec 28, 2026** on the shared UsefulThings droplet at
+**https://162-243-226-59.sslip.io** — an sslip.io name for the
+droplet's IP, standing in until the app gets a domain of its own
+(it has a real Let's Encrypt certificate, so the PWA and sign-in
+work exactly as they will on the real domain). See
+[docs/MAINTENANCE.md](docs/MAINTENANCE.md).
 
 ## How it works
 
