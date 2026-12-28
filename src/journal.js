@@ -86,14 +86,26 @@ function sanitizeDay(doc, masterById) {
         ID: String((m && m.ID) || ''),
         MealName: String((m && m.MealName) || '').slice(0, 50),
         MealNotes: String((m && m.MealNotes) || '').slice(0, 2000),
-        MealMixes: mixes.map((mix) => ({
-          ID: String((mix && mix.ID) || ''),
-          Name: String((mix && mix.Name) || '').slice(0, 50),
-          FoodType: FOOD_TYPES.includes(mix && mix.FoodType) ? mix.FoodType : 'Protein',
-          Foods: sanitizeFoodItems(mix && mix.Foods, masterById),
-          TargetCount: clampQty(mix && mix.TargetCount) || 1,
-          ShowMix: Boolean(mix && mix.ShowMix),
-        })),
+        MealMixes: mixes.map((mix) => {
+          const name = String((mix && mix.Name) || '').slice(0, 50);
+          return {
+            ID: String((mix && mix.ID) || ''),
+            Name: name,
+            /* A journal component's type IS its name (the Protein
+               slot is the protein component). Aligning the two
+               here heals any drift a client may have stored and
+               guarantees a component can never quietly become
+               another type (Daniel, Dec 28, 2026). */
+            FoodType: FOOD_TYPES.includes(name)
+              ? name
+              : FOOD_TYPES.includes(mix && mix.FoodType)
+                ? mix.FoodType
+                : 'Protein',
+            Foods: sanitizeFoodItems(mix && mix.Foods, masterById),
+            TargetCount: clampQty(mix && mix.TargetCount) || 1,
+            ShowMix: Boolean(mix && mix.ShowMix),
+          };
+        }),
         CurrentTotals: {},
         IsFavorite: Boolean(m && m.IsFavorite),
         Nickname: String((m && m.Nickname) || '').slice(0, 50),

@@ -65,14 +65,16 @@ function mixServings(foods) {
   return total;
 }
 
-/** A meal's servings per food type, plus the meal total — the
- *  original's CurrentTotals and its sidebar "Total Servings". */
+/** A meal's servings per component type, plus the meal total.
+ *  Servings belong to the component's TYPE (Daniel, Dec 28, 2026:
+ *  "each component of a meal should have its own serving") — keyed
+ *  by FoodType, never by the mix's display name. */
 function mealTotals(meal) {
   const totals = {};
   let total = 0;
   for (const mix of (meal && meal.MealMixes) || []) {
     const s = mixServings(mix.Foods);
-    totals[mix.Name] = s;
+    totals[mix.FoodType || mix.Name] = s;
     total += s;
   }
   return { totals, total: Math.round(total * 100) / 100 };

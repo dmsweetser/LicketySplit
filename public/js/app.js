@@ -285,17 +285,20 @@ function renderMealContent() {
   });
   container.appendChild(notes);
 
-  const savedMixOptions = state.mixes
-    .map((m) => `<option value="${esc(m.ID)}">${esc(m.Name)} (${esc(m.FoodType)})</option>`)
-    .join('');
-
   for (const mix of meal.MealMixes) {
     const section = document.createElement('div');
     section.className = 'mix-section';
     const foodsOfType = state.foods.filter((f) => f.FoodType === mix.FoodType);
+    /* Only saved mixes of THIS component's type are offered —
+       a component's foods, applied mixes included, are always
+       its own type (Daniel, Dec 28, 2026). */
+    const savedMixOptions = state.mixes
+      .filter((m) => m.FoodType === mix.FoodType)
+      .map((m) => `<option value="${esc(m.ID)}">${esc(m.Name)}</option>`)
+      .join('');
     section.innerHTML = `
       <div class="mix-header" data-toggle="${esc(mix.ID)}">
-        <span data-mix-total="${esc(mix.ID)}"></span>
+        <span class="mix-total-display" data-mix-total="${esc(mix.ID)}"></span>
         <span>${mix.ShowMix ? '▲' : '▼'}</span>
       </div>
       <div class="mix-body" ${mix.ShowMix ? '' : 'hidden'}>
@@ -406,7 +409,11 @@ function applyMyMixToJournal(mixId) {
   if (!saved) return;
   const meal = currentMeal();
   const mix = meal.MealMixes.find((m) => m.ID === mixId);
-  mix.FoodType = saved.FoodType;
+  /* A component keeps its own type, always: applying a saved mix
+     fills the component with that mix's foods and target, and the
+     dropdown only offers mixes of the component's type — this
+     guard is the second lock on the same door. */
+  if (saved.FoodType !== mix.FoodType) return;
   mix.TargetCount = saved.TargetCount;
   mix.Foods = saved.Foods.map((f) => ({ ...f }));
   mix.ShowMix = true;
@@ -443,12 +450,18 @@ function updateTotals() {
   const { totals, total } = F.mealTotals(meal);
   for (const mix of meal.MealMixes) {
     const el = document.querySelector(`[data-mix-total="${CSS.escape(mix.ID)}"]`);
-    if (el) el.textContent = `${mix.Name}: ${qty(totals[mix.Name] || 0)} Serving(s)`;
+    if (!el) continue;
+    /* Each component carries its OWN servings, judged against its
+       own target (Daniel, Dec 28, 2026) — the green "on target"
+       mark lives here, on the component, not on the meal total. */
+    const own = totals[mix.FoodType] || 0;
+    const target = mix.TargetCount || 1;
+    el.textContent = `${mix.Name}: ${qty(own)} Serving(s)`;
+    el.classList.toggle('match', own >= target * 0.95 && own <= target * 1.05);
   }
-  const chip = $('servings-chip');
-  chip.textContent = `Total Servings: ${qty(total)}`;
-  chip.classList.toggle('match', total >= 0.95 && total <= 1.05);
-  chip.classList.toggle('no-match', !(total >= 0.95 && total <= 1.05));
+  /* The chip is the meal's plain total across components — a
+     number, with no pass/fail color of its own. */
+  $('servings-chip').textContent = `Total Servings: ${qty(total)}`;
 }
 
 $('date-prev').addEventListener('click', () => changeDate(-1));

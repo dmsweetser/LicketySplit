@@ -58,6 +58,22 @@ test('mealTotals: per-type totals and the meal total', () => {
   assert.equal(total, 1.5);
 });
 
+test('mealTotals: servings belong to the component TYPE, not its name', () => {
+  // A component whose label and type disagree (the drift the
+  // apply-mix flow once caused) must still count under its type.
+  const meal = {
+    MealMixes: [
+      { Name: 'Fat', FoodType: 'Protein', Foods: [{ CurrentQuantity: 4, FullQuantity: 4 }] },
+      { Name: 'Fruit', FoodType: 'Fruit', Foods: [{ CurrentQuantity: 6, FullQuantity: 6 }] },
+    ],
+  };
+  const { totals, total } = F.mealTotals(meal);
+  assert.equal(totals.Protein, 1);
+  assert.equal(totals.Fat, undefined);
+  assert.equal(totals.Fruit, 1);
+  assert.equal(total, 2);
+});
+
 function entryWith(date, mealName, foodType, foods) {
   return {
     ID: date,

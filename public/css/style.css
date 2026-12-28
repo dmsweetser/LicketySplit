@@ -153,8 +153,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
   padding: 3px 12px;
   white-space: nowrap;
 }
-.servings-chip.match { border-color: var(--good); color: var(--good); }
-.servings-chip.no-match { border-color: var(--bad); color: var(--bad); }
 
 main {
   max-width: 720px;
@@ -341,3 +339,6 @@ main {
 }
 .mix-food-row button { background: var(--danger); }
 .mix-totals { font-weight: 600; margin-top: 8px; }
+/* A component header turns green when its OWN servings land on
+   its own target (the 0.95–1.05 window, per component). */
+.mix-total-display.match { color: var(--good); font-weight: 700; }
