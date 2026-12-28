@@ -33,3 +33,15 @@ test('shell: auth and app views both start hidden and are toggled by id', () => 
 test('sw: a shell version is declared', () => {
   assert.match(sw, /const SHELL_VERSION = 'v\d+';/);
 });
+
+test('app js: no native browser dialogs remain (in-app modal only)', () => {
+  const appJs = fs.readFileSync(path.join(pub, 'js', 'app.js'), 'utf8');
+  // The dialog helpers are dialogAlert/dialogConfirm/dialogPrompt;
+  // a bare alert(/confirm(/prompt( call is the browser popup.
+  assert.doesNotMatch(appJs, /(?<![\w.])alert\(/);
+  assert.doesNotMatch(appJs, /(?<![\w.])confirm\(/);
+  assert.doesNotMatch(appJs, /(?<![\w.])prompt\(/);
+  assert.match(appJs, /function dialogAlert/);
+  assert.match(appJs, /function dialogConfirm/);
+  assert.match(appJs, /function dialogPrompt/);
+});

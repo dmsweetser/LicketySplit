@@ -418,10 +418,10 @@ async function saveJournalMixAsMyMix(mixId) {
   const meal = currentMeal();
   const mix = meal.MealMixes.find((m) => m.ID === mixId);
   if (!mix.Foods.length) {
-    alert('Mix is empty. Add foods first.');
+    await dialogAlert('Nothing to save', 'This mix is empty. Add foods first.');
     return;
   }
-  const name = prompt('Enter name for this mix:', mix.Name);
+  const name = await dialogPrompt('Save as Mix', 'Name for this mix', mix.Name);
   if (!name) return;
   try {
     const { mix: saved } = await api('/mixes', {
@@ -430,10 +430,10 @@ async function saveJournalMixAsMyMix(mixId) {
     });
     state.mixes.push(saved);
     state.mixes.sort((a, b) => a.Name.localeCompare(b.Name));
-    alert('Mix saved!');
     renderMealContent();
+    await dialogAlert('Mix saved', `"${name}" is now in your saved mixes.`);
   } catch (err) {
-    alert(err.message);
+    await dialogAlert('Something went wrong', err.message);
   }
 }
 
@@ -483,10 +483,15 @@ function renderFoods() {
       </div>`;
     div.querySelector('[data-edit]').addEventListener('click', () => openFoodModal(f.ID));
     div.querySelector('[data-del]').addEventListener('click', async () => {
-      if (!confirm('Delete this food?')) return;
-      await api('/foods/' + f.ID, { method: 'DELETE' });
-      state.foods = state.foods.filter((x) => x.ID !== f.ID);
-      renderFoods();
+      const ok = await dialogConfirm('Delete this food?', `"${f.Name}" will be removed from your food list.`, 'Delete');
+      if (!ok) return;
+      try {
+        await api('/foods/' + f.ID, { method: 'DELETE' });
+        state.foods = state.foods.filter((x) => x.ID !== f.ID);
+        renderFoods();
+      } catch (err) {
+        await dialogAlert('Something went wrong', err.message);
+      }
     });
     list.appendChild(div);
   }
@@ -499,14 +504,82 @@ function openModal(title, bodyHtml) {
   $('modal-body').innerHTML = bodyHtml;
   $('modal-overlay').classList.add('active');
 }
+/* Set by the dialog helpers below while one is open: closing the
+   modal any other way (the Cancel button, a tap on the overlay)
+   settles the dialog as "cancelled". */
+let modalCloseHook = null;
 function closeModal() {
   $('modal-overlay').classList.remove('active');
   $('modal-body').innerHTML = '';
+  if (modalCloseHook) {
+    const hook = modalCloseHook;
+    modalCloseHook = null;
+    hook();
+  }
 }
 $('modal-cancel').addEventListener('click', closeModal);
 $('modal-overlay').addEventListener('click', (e) => {
   if (e.target.id === 'modal-overlay') closeModal();
 });
+
+/* In-app dialogs — the app never uses the browser's built-in
+   popups (Daniel, Dec 28, 2026): these render in the same modal
+   as the editors, match the design, and can be driven by
+   anything that can click the page. Each returns a promise. */
+
+function dialogAlert(title, message) {
+  return new Promise((resolve) => {
+    openModal(title, `
+      <p class="dialog-message">${esc(message)}</p>
+      <button class="btn-primary" id="m-dialog-ok">OK</button>`);
+    $('modal-cancel').hidden = true;
+    const finish = () => {
+      modalCloseHook = null;
+      $('modal-cancel').hidden = false;
+      closeModal();
+      resolve();
+    };
+    modalCloseHook = finish;
+    $('m-dialog-ok').addEventListener('click', finish);
+  });
+}
+
+function dialogConfirm(title, message, confirmLabel) {
+  return new Promise((resolve) => {
+    openModal(title, `
+      <p class="dialog-message">${esc(message)}</p>
+      <button class="btn-danger" id="m-dialog-ok">${esc(confirmLabel)}</button>`);
+    const finish = (value) => {
+      modalCloseHook = null;
+      closeModal();
+      resolve(value);
+    };
+    modalCloseHook = () => resolve(false);
+    $('m-dialog-ok').addEventListener('click', () => finish(true));
+  });
+}
+
+function dialogPrompt(title, label, initial = '') {
+  return new Promise((resolve) => {
+    openModal(title, `
+      <div class="form-group"><label>${esc(label)}</label><input id="m-dialog-input" value="${esc(initial)}"></div>
+      <button class="btn-primary" id="m-dialog-ok">Save</button>`);
+    const input = $('m-dialog-input');
+    input.focus();
+    input.select();
+    const finish = (value) => {
+      modalCloseHook = null;
+      closeModal();
+      resolve(value);
+    };
+    modalCloseHook = () => resolve(null);
+    const submit = () => finish(input.value.trim() || null);
+    $('m-dialog-ok').addEventListener('click', submit);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submit();
+    });
+  });
+}
 
 function openFoodModal(id) {
   const food = id
@@ -530,7 +603,7 @@ function openFoodModal(id) {
       FullQuantity: parseFloat($('m-food-qty').value) || 1,
     };
     if (!body.Name) {
-      alert('Please enter a name');
+      await dialogAlert('Name needed', 'Please enter a name for this food.');
       return;
     }
     try {
@@ -544,7 +617,7 @@ function openFoodModal(id) {
       closeModal();
       renderFoods();
     } catch (err) {
-      alert(err.message);
+      await dialogAlert('Something went wrong', err.message);
     }
   });
 }
@@ -569,10 +642,15 @@ function renderMixes() {
       </div>`;
     div.querySelector('[data-edit]').addEventListener('click', () => openMixModal(m.ID));
     div.querySelector('[data-del]').addEventListener('click', async () => {
-      if (!confirm('Delete this mix?')) return;
-      await api('/mixes/' + m.ID, { method: 'DELETE' });
-      state.mixes = state.mixes.filter((x) => x.ID !== m.ID);
-      renderMixes();
+      const ok = await dialogConfirm('Delete this mix?', `"${m.Name}" will be removed from your saved mixes.`, 'Delete');
+      if (!ok) return;
+      try {
+        await api('/mixes/' + m.ID, { method: 'DELETE' });
+        state.mixes = state.mixes.filter((x) => x.ID !== m.ID);
+        renderMixes();
+      } catch (err) {
+        await dialogAlert('Something went wrong', err.message);
+      }
     });
     list.appendChild(div);
   }
@@ -689,7 +767,7 @@ function openMixModal(id) {
   $('m-mix-save').addEventListener('click', async () => {
     const name = $('m-mix-name').value.trim();
     if (!name) {
-      alert('Please enter a name');
+      await dialogAlert('Name needed', 'Please enter a name for this mix.');
       return;
     }
     const foods = [];
@@ -727,7 +805,7 @@ function openMixModal(id) {
       closeModal();
       renderMixes();
     } catch (err) {
-      alert(err.message);
+      await dialogAlert('Something went wrong', err.message);
     }
   });
 }
@@ -773,7 +851,7 @@ $('shop-generate').addEventListener('click', async () => {
     state.shopping = F.buildShoppingList(entries);
     renderShopping();
   } catch (err) {
-    alert(err.message);
+    await dialogAlert('Something went wrong', err.message);
   }
 });
 $('shop-x2').addEventListener('click', () => {
@@ -797,7 +875,7 @@ $('opt-format').addEventListener('change', async (e) => {
     state.format = options.FoodInMixQuantityDisplayFormat;
     renderMealContent();
   } catch (err) {
-    alert(err.message);
+    await dialogAlert('Something went wrong', err.message);
   }
 });
 
