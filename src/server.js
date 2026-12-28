@@ -165,6 +165,12 @@ function start() {
   }, 24 * 60 * 60 * 1000).unref();
   app.listen(PORT, () => {
     console.log(`LicketySplit listening on port ${PORT}`);
+    if (process.env.TEST_LOGIN_EMAIL) {
+      console.warn(
+        `WARNING: TEST_LOGIN_EMAIL is set (${process.env.TEST_LOGIN_EMAIL}) — ` +
+          'that account signs in with NO code. Temporary testing bypass; unset it to remove.'
+      );
+    }
   });
 }
 

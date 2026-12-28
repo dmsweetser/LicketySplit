@@ -120,6 +120,27 @@ $('email-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   pendingEmail = $('email-input').value.trim().toLowerCase();
   $('auth-message').textContent = 'Sending…';
+  /* Temporary test door: if the server is configured with a
+     TEST_LOGIN_EMAIL and this is that email, it signs straight in
+     with no code. Any other answer (404 included) just means "not
+     the test account" — fall through to the normal code flow. */
+  try {
+    const probe = await fetch('/api/auth/test-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: pendingEmail }),
+    });
+    if (probe.ok) {
+      const r = await probe.json();
+      state.user = r.user;
+      state.csrf = r.csrfToken;
+      $('auth-message').textContent = '';
+      await enterApp();
+      return;
+    }
+  } catch (err) {
+    /* Network hiccup — the code flow below surfaces real errors. */
+  }
   try {
     const r = await api('/auth/request-code', { method: 'POST', body: { email: pendingEmail } });
     $('auth-message').textContent = r.message;

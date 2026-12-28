@@ -123,6 +123,7 @@ this repo** — `.env.example` lists them all with blanks.
 | `RESEND_API_KEY` | Sends the code emails via Resend's HTTPS API. | resend.com dashboard. The same key MyCashDot uses can send for both apps. |
 | `MAIL_FROM` | The From address on code emails, e.g. `LicketySplit <no-reply@yourdomain.com>`. The domain must be verified in Resend (SPF/DKIM DNS records) or mail lands in spam or is rejected. | A sending identity on a domain you control, verified in Resend. |
 | `MOCK_MODE` | `1` = try-out mode: codes go to the `/mock-outbox` page instead of email, and email-only sign-in exists. | **Local use only. Never set in production** — in mock mode anyone who can reach the server can sign in as anyone. |
+| `TEST_LOGIN_EMAIL` | **Temporary test bypass** (added Dec 28, 2026 at Daniel's request): the one named email signs in with no code. It is that account's own sandbox and reaches nobody else's data, but anyone who knows the address can use that account. Currently set to `test@test.com` on the droplet. | Unset it in `/opt/licketysplit/.env` and restart the app to remove the door completely. The server logs a warning at startup while it is set. |
 
 ## 5. Running it locally
 

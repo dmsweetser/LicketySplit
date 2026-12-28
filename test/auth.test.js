@@ -125,6 +125,16 @@ test('mockLogin: creates a seeded account with no code (mock mode only door)', (
   assert.equal(again.user.id, user.id);
 });
 
+test('testLogin: same code-free path as mockLogin (the route gates it)', () => {
+  const { user, created } = auth.testLogin('test@test.com');
+  assert.equal(created, true);
+  assert.equal(user.email, 'test@test.com');
+  const foodCount = db()
+    .prepare('SELECT COUNT(*) AS n FROM foods WHERE user_id = ?')
+    .get(user.id).n;
+  assert.equal(foodCount, DEFAULT_FOODS.length);
+});
+
 test('sessions: create, resolve, destroy', async () => {
   const { user } = auth.mockLogin('sess@example.com');
   const { token, csrfToken } = auth.createSession(user.id);

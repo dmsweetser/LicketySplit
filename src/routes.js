@@ -104,6 +104,29 @@ router.post('/auth/mock-login', (req, res) => {
     .json({ user: auth.publicUser(user), csrfToken: session.csrfToken });
 });
 
+/**
+ * Temporary test door (Daniel, Dec 28, 2026): when the server is
+ * configured with TEST_LOGIN_EMAIL, that ONE email signs in with
+ * no code — it is its own sandboxed account and reaches nobody
+ * else's data. Every other email (and every request while the
+ * variable is unset) gets the same 404, so the door is invisible.
+ * Remove by unsetting the variable and restarting.
+ */
+router.post('/auth/test-login', (req, res) => {
+  const configured = String(process.env.TEST_LOGIN_EMAIL || '').trim().toLowerCase();
+  const email = normalizeEmail(req.body);
+  if (!configured || !EMAIL_RE.test(email) || email !== configured) {
+    return res.status(404).json({ error: 'not_found' });
+  }
+  console.log(`[test-login] code bypass used for ${email}`);
+  const { user, created } = auth.testLogin(email);
+  const session = auth.createSession(user.id);
+  auth.setSessionCookie(res, session.token);
+  res
+    .status(created ? 201 : 200)
+    .json({ user: auth.publicUser(user), csrfToken: session.csrfToken });
+});
+
 router.post('/auth/logout', (req, res) => {
   const token = req.cookies && req.cookies[auth.COOKIE_NAME];
   auth.destroySession(token);

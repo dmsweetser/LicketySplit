@@ -182,6 +182,35 @@ test('mock-login answers 404 while mock mode is off', async () => {
   assert.equal(r.status, 404);
 });
 
+test('test-login: 404 until TEST_LOGIN_EMAIL names the account, then code-free', async () => {
+  // Unconfigured: the door does not exist, even for the test email.
+  let r = await call('POST', '/api/auth/test-login', { email: 'test@test.com' });
+  assert.equal(r.status, 404);
+
+  process.env.TEST_LOGIN_EMAIL = 'test@test.com';
+  try {
+    // A different email gets the same 404 — the door stays invisible.
+    r = await call('POST', '/api/auth/test-login', { email: 'someoneelse@example.com' });
+    assert.equal(r.status, 404);
+    // The named email signs straight in, seeded like any new account.
+    r = await call('POST', '/api/auth/test-login', { email: 'test@test.com' });
+    assert.equal(r.status, 201);
+    assert.equal(r.data.user.email, 'test@test.com');
+    csrf = r.data.csrfToken;
+    r = await call('GET', '/api/foods');
+    assert.equal(r.status, 200);
+    assert.equal(r.data.foods.length, DEFAULT_FOODS.length);
+    r = await call('POST', '/api/auth/logout', {}, { 'X-CSRF-Token': csrf });
+    assert.equal(r.status, 200);
+    cookie = '';
+  } finally {
+    delete process.env.TEST_LOGIN_EMAIL;
+  }
+  // And once unconfigured again, it is gone.
+  r = await call('POST', '/api/auth/test-login', { email: 'test@test.com' });
+  assert.equal(r.status, 404);
+});
+
 test('health and shell are served', async () => {
   const health = await fetch(base + '/healthz');
   assert.equal(health.status, 200);

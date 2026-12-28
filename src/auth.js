@@ -154,15 +154,25 @@ function verifyLoginCode(email, code) {
 }
 
 /**
- * Mock-mode-only sign-in: skip the code entirely and sign in with
- * just an email, creating the account if needed. The route that
- * calls this answers 404 unless MOCK_MODE is on — this door does
- * not exist in a real deployment.
+ * Sign in with just an email, creating the account if needed —
+ * no code. Two doors call this, both shut by default:
+ * mockLogin (MOCK_MODE try-outs) and testLogin (the single
+ * TEST_LOGIN_EMAIL account, a temporary testing bypass Daniel
+ * asked for on Dec 28, 2026). The routes answer 404 unless their
+ * door is configured, so neither exists in a normal deployment.
  */
-function mockLogin(email) {
+function loginWithoutCode(email) {
   const existing = getUserByEmail(email);
   if (existing) return { user: existing, created: false };
   return { user: createUser(email), created: true };
+}
+
+function mockLogin(email) {
+  return loginWithoutCode(email);
+}
+
+function testLogin(email) {
+  return loginWithoutCode(email);
 }
 
 function getUserById(id) {
@@ -264,7 +274,7 @@ function tokensEqual(a, b) {
  * SameSite=Lax on the session cookie as the standing mitigation
  * for login CSRF.
  */
-const CSRF_EXEMPT_PATHS = ['/auth/request-code', '/auth/verify-code', '/auth/mock-login'];
+const CSRF_EXEMPT_PATHS = ['/auth/request-code', '/auth/verify-code', '/auth/mock-login', '/auth/test-login'];
 function requireCsrf(req, res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
   if (CSRF_EXEMPT_PATHS.includes(req.path)) return next();
@@ -293,6 +303,7 @@ module.exports = {
   requestLoginCode,
   verifyLoginCode,
   mockLogin,
+  testLogin,
   hashLoginCode,
   LOGIN_CODE_TTL_MS,
   LOGIN_CODE_COOLDOWN_MS,
