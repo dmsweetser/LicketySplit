@@ -877,6 +877,135 @@ $('shop-clear').addEventListener('click', () => {
   if (state.shopping) { F.clearCheckedShoppingList(state.shopping); renderShopping(); }
 });
 
+/* ---------------- Share a day as a picture ----------------
+   Renders the open journal day onto a canvas — the day's meals,
+   each component with its own servings, and the foods under it —
+   and hands the PNG to the share sheet (or downloads it where
+   sharing files isn't supported), so Daniel can send the day to
+   someone in a chat (Dec 28, 2026). Drawn in the app's purple:
+   deep background, the original's #683ab7 band, white text. */
+
+function dayShareLines() {
+  const lines = [];
+  let any = false;
+  for (const meal of state.entry.EntryMeals) {
+    const { totals } = F.mealTotals(meal);
+    const mealLines = [];
+    for (const mix of meal.MealMixes) {
+      if (!mix.Foods.length) continue;
+      const own = totals[mix.FoodType] || 0;
+      const target = mix.TargetCount || 1;
+      const onTarget = own >= target * 0.95 && own <= target * 1.05;
+      mealLines.push({
+        kind: 'comp',
+        text: `${mix.Name} — ${qty(own)} serving${own === 1 ? '' : 's'}${onTarget ? ' ✓' : ''}`,
+        onTarget,
+      });
+      for (const f of mix.Foods) {
+        mealLines.push({
+          kind: 'food',
+          text: `${f.Name}: ${qty(f.CurrentQuantity)} ${f.UnitOfMeasureDisplayValue || 'oz'}`,
+        });
+      }
+    }
+    if (meal.MealNotes) mealLines.push({ kind: 'note', text: meal.MealNotes });
+    if (mealLines.length) {
+      any = true;
+      lines.push({ kind: 'meal', text: meal.MealName }, ...mealLines);
+    }
+  }
+  if (!any) lines.push({ kind: 'food', text: 'Nothing logged this day yet.' });
+  return lines;
+}
+
+function renderDayCanvas() {
+  const S = 2; // draw at 2x so the picture stays crisp in chats
+  const W = 440 * S;
+  const PAD = 28 * S;
+  const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  const styles = {
+    meal: { font: `700 ${25 * S}px ${FONT}`, color: '#ffffff', gap: 30 * S, indent: 0 },
+    comp: { font: `600 ${19 * S}px ${FONT}`, color: '#cdbcf0', gap: 24 * S, indent: 0 },
+    food: { font: `400 ${18 * S}px ${FONT}`, color: '#ffffff', gap: 23 * S, indent: 18 * S },
+    note: { font: `italic 400 ${16 * S}px ${FONT}`, color: '#cdbcf0', gap: 22 * S, indent: 0 },
+  };
+  const [y, mo, d] = state.currentDate.split('-').map(Number);
+  const dateLabel = new Date(y, mo - 1, d).toLocaleDateString(undefined, {
+    weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
+  });
+  const lines = dayShareLines();
+
+  const meas = document.createElement('canvas').getContext('2d');
+  const fit = (text, style) => {
+    let size = parseInt(style.font.match(/(\d+)px/)[1], 10);
+    meas.font = style.font;
+    while (meas.measureText(text).width > W - PAD * 2 - style.indent && size > 11 * S) {
+      size -= S;
+      meas.font = style.font.replace(/\d+px/, `${size}px`);
+    }
+    return meas.font;
+  };
+
+  const headerH = 108 * S;
+  const footerH = 44 * S;
+  let bodyH = 10 * S;
+  for (const line of lines) bodyH += styles[line.kind].gap;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = headerH + bodyH + footerH;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#1d0228';
+  ctx.fillRect(0, 0, W, canvas.height);
+  ctx.fillStyle = '#683ab7';
+  ctx.fillRect(0, 0, W, headerH);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `700 ${30 * S}px ${FONT}`;
+  ctx.fillText('LicketySplit', PAD, 44 * S);
+  ctx.fillStyle = '#e9e2fb';
+  ctx.font = `400 ${19 * S}px ${FONT}`;
+  ctx.fillText(dateLabel, PAD, 78 * S);
+
+  let cy = headerH + 28 * S;
+  for (const line of lines) {
+    const style = styles[line.kind];
+    ctx.font = fit(line.text, style);
+    ctx.fillStyle = line.kind === 'comp' && line.onTarget ? '#4ade80' : style.color;
+    ctx.fillText(line.text, PAD + style.indent, cy);
+    cy += style.gap;
+  }
+
+  ctx.fillStyle = '#9575cd';
+  ctx.font = `400 ${13 * S}px ${FONT}`;
+  ctx.fillText('Shared from LicketySplit', PAD, canvas.height - 16 * S);
+  return canvas;
+}
+
+async function shareDayAsImage() {
+  if (!state.entry) return;
+  const canvas = renderDayCanvas();
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) return;
+  const file = new File([blob], `licketysplit-${state.currentDate}.png`, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'My LicketySplit day' });
+      return;
+    } catch {
+      return; // the user closed the share sheet — nothing more to do
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = file.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  await dialogAlert('Picture saved', 'Your day was downloaded as a picture — you can send that file in any chat.');
+}
+
+$('share-day').addEventListener('click', shareDayAsImage);
+
 /* ---------------- Settings ---------------- */
 
 $('opt-format').addEventListener('change', async (e) => {
@@ -890,6 +1019,43 @@ $('opt-format').addEventListener('change', async (e) => {
   } catch (err) {
     await dialogAlert('Something went wrong', err.message);
   }
+});
+
+/* Install the PWA (Daniel, Dec 28, 2026: "I should have an
+   option to download the PWA on mobile"). Chrome/Android fire
+   beforeinstallprompt — keep the event and offer it from the
+   button. Where the browser never offers it (iOS Safari), the
+   button explains the manual route for the device at hand. */
+let installPromptEvent = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPromptEvent = e;
+});
+window.addEventListener('appinstalled', () => {
+  installPromptEvent = null;
+  $('install-note').textContent = 'LicketySplit is installed on this device.';
+});
+$('install-app').addEventListener('click', async () => {
+  if (installPromptEvent) {
+    installPromptEvent.prompt();
+    await installPromptEvent.userChoice;
+    installPromptEvent = null;
+    return;
+  }
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+    await dialogAlert('Already installed', 'LicketySplit is already installed on this device — it opens from your home screen.');
+    return;
+  }
+  const ua = navigator.userAgent;
+  let how;
+  if (/iphone|ipad|ipod/i.test(ua)) {
+    how = 'In Safari, tap the Share button (the square with an arrow pointing up), then tap "Add to Home Screen".';
+  } else if (/android/i.test(ua)) {
+    how = 'Open your browser menu (the three dots), then tap "Install app" or "Add to Home screen".';
+  } else {
+    how = 'Use the install icon in your browser\'s address bar, or its menu option "Install LicketySplit".';
+  }
+  await dialogAlert('Install LicketySplit', how);
 });
 
 /* Save the open day before the tab closes — the original saved on

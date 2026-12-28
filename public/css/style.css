@@ -1,19 +1,27 @@
-/* LicketySplit — in the same design family as MyCashDot: soft
-   near-white background, white panels, one friendly accent (here
-   the purple carried over from the original app), rounded corners,
-   system fonts. Light theme only, by the same choice as MyCashDot. */
+/* LicketySplit — the original app's deep-purple theme, rebuilt
+   for readability (Daniel, Dec 28, 2026: "very purple... without
+   losing accessibility"). The palette starts from the original's
+   own colors (background #1d0228, primary #683ab7) and every
+   text/background pair was checked numerically against WCAG:
+   body text 15–19:1, muted text 8.7–11:1, white on the button
+   purple 5.7:1, borders at least 3.7:1. Dark theme throughout —
+   color-scheme: dark keeps form controls and scrollbars in
+   step. */
 :root {
-  --accent: #6d4fc2;
-  --accent-dark: #54388f;
-  --ink: #241b35;
-  --muted: #6f6584;
-  --line: #ddd3f2;
-  --bg: #f7f5fb;
-  --panel: #ffffff;
-  --panel-alt: #f3effc;
-  --good: #15803d;
-  --bad: #b91c1c;
-  --danger: #941d12;
+  color-scheme: dark;
+  --bg: #1d0228;
+  --panel: #2b0a3f;
+  --panel-alt: #3a1154;
+  --ink: #ffffff;
+  --muted: #cdbcf0;
+  --line: #9575cd;
+  --accent: #7b4bc8;
+  --accent-dark: #512da8;
+  --accent-bright: #b79ced;
+  --primary-original: #683ab7;
+  --good: #4ade80;
+  --bad: #f87171;
+  --danger: #a51f14;
   --radius: 12px;
   --gutter: 16px;
 }
@@ -23,25 +31,26 @@
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background: var(--bg);
+  background: linear-gradient(180deg, #2a0439 0%, var(--bg) 220px) var(--bg);
   color: var(--ink);
   line-height: 1.5;
 }
 
-a { color: var(--accent); }
+a { color: var(--accent-bright); }
 h2 { font-size: 1.15rem; margin: 1.2rem 0 0.6rem; }
 .muted { color: var(--muted); }
 
 button { font: inherit; cursor: pointer; }
 input, select, textarea {
   font: inherit;
-  background: #fff;
+  background: var(--panel-alt);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 0.5rem 0.6rem;
 }
-input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+input::placeholder, textarea::placeholder { color: var(--muted); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-bright); outline-offset: 1px; }
 
 .btn-primary {
   display: block;
@@ -108,7 +117,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
   max-width: 380px;
   width: 100%;
   text-align: center;
-  box-shadow: 0 8px 30px rgba(84, 56, 143, 0.08);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
 }
 .auth-logo { width: 110px; height: auto; }
 .auth-card h1 { margin: 6px 0 4px; font-size: 1.7rem; letter-spacing: -0.01em; }
@@ -117,12 +126,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .auth-card label { display: block; font-weight: 600; margin-bottom: 4px; }
 .auth-card input { width: 100%; }
 .auth-card .btn-secondary { width: 100%; margin-top: 8px; }
-.auth-message { min-height: 1.5em; color: var(--accent-dark); }
+.auth-message { min-height: 1.5em; color: var(--accent-bright); }
 .mock-note {
   margin-top: 16px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #7f1d1d;
+  background: rgba(165, 31, 20, 0.28);
+  border: 1px solid var(--bad);
+  color: #fca5a5;
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 0.9rem;
@@ -138,7 +147,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: var(--bg);
+  background: var(--panel);
   padding: 10px var(--gutter);
   border-bottom: 1px solid var(--line);
 }
@@ -148,7 +157,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
   font-size: 0.85rem;
   font-weight: 600;
   border: 1px solid var(--line);
-  background: var(--panel);
+  background: var(--panel-alt);
   border-radius: 999px;
   padding: 3px 12px;
   white-space: nowrap;
@@ -177,11 +186,13 @@ main {
   color: var(--muted);
   font-weight: 600;
 }
-.tabbar button.active { color: var(--accent); box-shadow: inset 0 2px 0 var(--accent); }
+.tabbar button.active { color: var(--accent-bright); box-shadow: inset 0 2px 0 var(--accent-bright); }
 
 /* ---------- journal ---------- */
 .date-nav { display: flex; gap: 8px; align-items: stretch; }
 .date-nav input { flex: 1; text-align: center; }
+.day-actions { margin-top: 10px; }
+.day-actions .btn-secondary { width: 100%; }
 .meal-tabs { display: flex; gap: 6px; margin: 12px 0; flex-wrap: wrap; }
 .meal-tab {
   background: var(--panel);
@@ -281,7 +292,7 @@ main {
 .shopping-date { display: flex; gap: 10px; flex-wrap: wrap; }
 .shopping-date label { flex: 1; min-width: 140px; font-weight: 600; }
 .shopping-date input { width: 100%; margin-top: 4px; }
-.shop-group h3 { margin: 16px 0 6px; color: var(--accent-dark); }
+.shop-group h3 { margin: 16px 0 6px; color: var(--accent-bright); }
 .checkbox-item {
   display: flex;
   align-items: center;
@@ -300,7 +311,7 @@ main {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(36, 27, 53, 0.45);
+  background: rgba(10, 1, 16, 0.68);
   display: none;
   align-items: flex-start;
   justify-content: center;

@@ -6,7 +6,7 @@
 <title>LicketySplit</title>
 <meta name="description" content="LicketySplit — a meal planner: foods, mixes, a daily journal, and a shopping list, in measured servings.">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#f7f5fb">
+<meta name="theme-color" content="#1d0228">
 <link rel="icon" href="/icons/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="stylesheet" href="/css/style.css">
@@ -59,6 +59,9 @@
         <input type="date" id="journal-date">
         <button class="btn-nav" id="date-next" aria-label="Next day">&gt;</button>
       </div>
+      <div class="day-actions">
+        <button class="btn-secondary" id="share-day" type="button">Share this day as a picture</button>
+      </div>
       <div class="meal-tabs" id="meal-tabs"></div>
       <div id="journal-content"></div>
     </section>
@@ -102,6 +105,9 @@
           <option value="Decimal">Decimals</option>
         </select>
       </div>
+      <h2>Install the app</h2>
+      <p class="muted" id="install-note">Put LicketySplit on your home screen so it opens like an app, full-screen and offline-ready.</p>
+      <button class="btn-secondary" id="install-app" type="button">Install LicketySplit</button>
       <h2>Account</h2>
       <p class="muted">Signed in as <span id="account-email"></span></p>
       <button class="btn-secondary" id="sign-out">Sign out</button>

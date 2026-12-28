@@ -45,3 +45,18 @@ test('app js: no native browser dialogs remain (in-app modal only)', () => {
   assert.match(appJs, /function dialogConfirm/);
   assert.match(appJs, /function dialogPrompt/);
 });
+
+test('theme: the deep-purple palette is in place', () => {
+  // Daniel, Dec 28, 2026: the app "used to be very purple".
+  assert.match(css, /--bg:\s*#1d0228/);
+  assert.match(css, /color-scheme:\s*dark/);
+});
+
+test('share + install: the day-picture share and the PWA install option exist', () => {
+  const appJs = fs.readFileSync(path.join(pub, 'js', 'app.js'), 'utf8');
+  assert.match(html, /id="share-day"/);
+  assert.match(html, /id="install-app"/);
+  assert.match(appJs, /function renderDayCanvas/);
+  assert.match(appJs, /navigator\.share/);
+  assert.match(appJs, /beforeinstallprompt/);
+});
