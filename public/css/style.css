@@ -71,6 +71,14 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 }
 
 /* ---------- sign-in ---------- */
+/* The hidden attribute must always win. .auth-wrap sets
+   display:flex, which silently outranks the browser's built-in
+   [hidden] rule — that is how the sign-in card once stayed on
+   screen after a successful sign-in (Dec 28, 2026). */
+[hidden] {
+  display: none !important;
+}
+
 .auth-wrap {
   min-height: 100dvh;
   display: flex;

@@ -1,0 +1,35 @@
+'use strict';
+
+/* Static guards on the app shell. The one that matters most:
+   the stylesheet MUST carry the `[hidden] { display: none
+   !important; }` guard. Without it, a CSS display rule on a
+   section (e.g. .auth-wrap's display:flex) silently outranks
+   the hidden attribute, and a "hidden" view stays on screen —
+   the bug that left the sign-in card up after a successful
+   sign-in on Dec 28, 2026. */
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+
+const pub = path.join(__dirname, '..', 'public');
+const css = fs.readFileSync(path.join(pub, 'css', 'style.css'), 'utf8');
+const html = fs.readFileSync(path.join(pub, 'index.html'), 'utf8');
+const sw = fs.readFileSync(path.join(pub, 'sw.js'), 'utf8');
+
+test('css: the [hidden] guard rule is present', () => {
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+});
+
+test('shell: auth and app views both start hidden and are toggled by id', () => {
+  assert.match(html, /id="auth-view"[^>]*hidden/);
+  assert.match(html, /id="app-view"[^>]*hidden/);
+  const appJs = fs.readFileSync(path.join(pub, 'js', 'app.js'), 'utf8');
+  assert.match(appJs, /\$\('auth-view'\)\.hidden = true/);
+  assert.match(appJs, /\$\('app-view'\)\.hidden = false/);
+});
+
+test('sw: a shell version is declared', () => {
+  assert.match(sw, /const SHELL_VERSION = 'v\d+';/);
+});
