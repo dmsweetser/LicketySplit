@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LicketySplit</title>
+<meta name="description" content="LicketySplit — a meal planner: foods, mixes, a daily journal, and a shopping list, in measured servings.">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f7f5fb">
+<link rel="icon" href="/icons/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- Signed-out: sign-in card -->
+<div id="auth-view" class="auth-wrap" hidden>
+  <div class="auth-card">
+    <img class="auth-logo" src="/icons/logo.svg" alt="LicketySplit logo">
+    <h1>Lickety Split</h1>
+    <p class="auth-tag">Plan the day's meals in measured servings — foods, mixes, journal, shopping list.</p>
+
+    <form id="email-form">
+      <label for="email-input">Email address</label>
+      <input id="email-input" type="email" autocomplete="email" required placeholder="you@example.com">
+      <button class="btn-primary" type="submit">Email me a sign-in code</button>
+    </form>
+
+    <form id="code-form" hidden>
+      <label for="code-input">6-digit code</label>
+      <input id="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required placeholder="123456">
+      <button class="btn-primary" type="submit">Sign in</button>
+      <button class="btn-secondary" type="button" id="code-back">Use a different email</button>
+    </form>
+
+    <p id="auth-message" class="auth-message" role="status"></p>
+
+    <div id="mock-note" class="mock-note" hidden>
+      <p><strong>Mock mode is on</strong> (try-out only). Codes land in the
+      <a href="/mock-outbox" target="_blank" rel="noopener">mock outbox</a> instead of your inbox —
+      or skip the code entirely:</p>
+      <button class="btn-secondary" type="button" id="mock-login">Sign in with just my email (mock)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Signed-in: the planner -->
+<div id="app-view" hidden>
+  <header class="bar">
+    <span class="bar-brand"><img src="/icons/logo.svg" alt="" class="bar-logo"><span id="bar-title">Journal</span></span>
+    <span id="servings-chip" class="servings-chip" title="Total servings in the meal you're viewing">Total Servings: 0</span>
+  </header>
+
+  <main>
+    <!-- Journal -->
+    <section id="view-journal" class="view">
+      <div class="date-nav">
+        <button class="btn-nav" id="date-prev" aria-label="Previous day">&lt;</button>
+        <input type="date" id="journal-date">
+        <button class="btn-nav" id="date-next" aria-label="Next day">&gt;</button>
+      </div>
+      <div class="meal-tabs" id="meal-tabs"></div>
+      <div id="journal-content"></div>
+    </section>
+
+    <!-- Foods -->
+    <section id="view-foods" class="view" hidden>
+      <input type="search" id="food-filter" placeholder="Search foods...">
+      <div id="foods-list"></div>
+      <button class="btn-primary" id="food-add">+ Add New Food</button>
+    </section>
+
+    <!-- Mixes -->
+    <section id="view-mixes" class="view" hidden>
+      <input type="search" id="mix-filter" placeholder="Search mixes...">
+      <div id="mixes-list"></div>
+      <button class="btn-primary" id="mix-add">+ Add New Mix</button>
+    </section>
+
+    <!-- Shopping -->
+    <section id="view-shop" class="view" hidden>
+      <div class="shopping-date">
+        <label>From <input type="date" id="shop-start"></label>
+        <label>To <input type="date" id="shop-end"></label>
+      </div>
+      <button class="btn-primary" id="shop-generate">Generate Shopping List</button>
+      <div id="shopping-list-content"></div>
+      <div class="shop-actions">
+        <button class="btn-secondary" id="shop-x2">x2</button>
+        <button class="btn-secondary" id="shop-x4">x4</button>
+        <button class="btn-secondary" id="shop-clear">Clear Checked</button>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="view-settings" class="view" hidden>
+      <h2>Your Settings</h2>
+      <div class="form-group">
+        <label for="opt-format">How to show amounts</label>
+        <select id="opt-format">
+          <option value="Fraction">Fractions</option>
+          <option value="Decimal">Decimals</option>
+        </select>
+      </div>
+      <h2>Account</h2>
+      <p class="muted">Signed in as <span id="account-email"></span></p>
+      <button class="btn-secondary" id="sign-out">Sign out</button>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-view="journal" class="active">Journal</button>
+    <button data-view="foods">Foods</button>
+    <button data-view="mixes">Mixes</button>
+    <button data-view="shop">Shop</button>
+    <button data-view="settings">Settings</button>
+  </nav>
+</div>
+
+<!-- Modal -->
+<div id="modal-overlay" class="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title">Edit</h3>
+    <div id="modal-body"></div>
+    <button class="btn-secondary" id="modal-cancel">Cancel</button>
+  </div>
+</div>
+
+<script src="/js/format.js"></script>
+<script src="/js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => { /* the app works without it */ });
+    });
+  }
+</script>
+</body>
+</html>

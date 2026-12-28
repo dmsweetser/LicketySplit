@@ -1,0 +1,13 @@
+# Caddy block for LicketySplit — NOT YET IN USE.
+#
+# When the app gets its domain, this block joins the droplet's
+# shared Caddyfile (the one MyCashDot's Caddy serves from), with
+# the domain replaced. Caddy must be attached to the shared
+# external Docker network `usefulthings` so the name
+# licketysplit-app-1 resolves — see docs/MAINTENANCE.md,
+# "Going live", step by step.
+#
+# licketysplit.example.com {
+#   encode zstd gzip
+#   reverse_proxy licketysplit-app-1:8080
+# }

@@ -1,0 +1,33 @@
+# LicketySplit on the shared UsefulThings droplet.
+#
+# This project is deliberately a guest on a host that already runs
+# MyCashDot: its own compose project, its own data volume, its own
+# directory on the box (/opt/licketysplit). The app publishes NO
+# host port — the shared Caddy is the only public face and reaches
+# this app over the shared external Docker network (see
+# docs/MAINTENANCE.md, "Going live", for the one-time Caddy move
+# that creates that network).
+name: licketysplit
+
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /data
+      PORT: "8080"
+    expose:
+      - "8080"
+    volumes:
+      - licketysplit-data:/data
+    networks:
+      - usefulthings
+    restart: unless-stopped
+
+volumes:
+  licketysplit-data:
+
+networks:
+  usefulthings:
+    external: true

@@ -1,0 +1,321 @@
+/* LicketySplit — in the same design family as MyCashDot: soft
+   near-white background, white panels, one friendly accent (here
+   the purple carried over from the original app), rounded corners,
+   system fonts. Light theme only, by the same choice as MyCashDot. */
+:root {
+  --accent: #6d4fc2;
+  --accent-dark: #54388f;
+  --ink: #241b35;
+  --muted: #6f6584;
+  --line: #ddd3f2;
+  --bg: #f7f5fb;
+  --panel: #ffffff;
+  --panel-alt: #f3effc;
+  --good: #15803d;
+  --bad: #b91c1c;
+  --danger: #941d12;
+  --radius: 12px;
+  --gutter: 16px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+a { color: var(--accent); }
+h2 { font-size: 1.15rem; margin: 1.2rem 0 0.6rem; }
+.muted { color: var(--muted); }
+
+button { font: inherit; cursor: pointer; }
+input, select, textarea {
+  font: inherit;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.5rem 0.6rem;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.btn-primary {
+  display: block;
+  width: 100%;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  font-weight: 600;
+  margin-top: 0.75rem;
+}
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-secondary {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.55rem 0.9rem;
+}
+.btn-nav {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  width: 2.6rem;
+  font-size: 1.1rem;
+}
+
+/* ---------- sign-in ---------- */
+.auth-wrap {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px var(--gutter);
+}
+.auth-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(84, 56, 143, 0.08);
+}
+.auth-logo { width: 110px; height: auto; }
+.auth-card h1 { margin: 6px 0 4px; font-size: 1.7rem; letter-spacing: -0.01em; }
+.auth-tag { color: var(--muted); margin: 0 0 18px; }
+.auth-card form { text-align: left; margin-top: 12px; }
+.auth-card label { display: block; font-weight: 600; margin-bottom: 4px; }
+.auth-card input { width: 100%; }
+.auth-card .btn-secondary { width: 100%; margin-top: 8px; }
+.auth-message { min-height: 1.5em; color: var(--accent-dark); }
+.mock-note {
+  margin-top: 16px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #7f1d1d;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+/* ---------- app frame ---------- */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg);
+  padding: 10px var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+.bar-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.1rem; }
+.bar-logo { width: 30px; height: 32px; object-fit: contain; }
+.servings-chip {
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 999px;
+  padding: 3px 12px;
+  white-space: nowrap;
+}
+.servings-chip.match { border-color: var(--good); color: var(--good); }
+.servings-chip.no-match { border-color: var(--bad); color: var(--bad); }
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px var(--gutter) 96px;
+}
+
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 20;
+  display: flex;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar button {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 12px 4px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.tabbar button.active { color: var(--accent); box-shadow: inset 0 2px 0 var(--accent); }
+
+/* ---------- journal ---------- */
+.date-nav { display: flex; gap: 8px; align-items: stretch; }
+.date-nav input { flex: 1; text-align: center; }
+.meal-tabs { display: flex; gap: 6px; margin: 12px 0; flex-wrap: wrap; }
+.meal-tab {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.meal-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.note-area { width: 100%; min-height: 52px; resize: vertical; margin-bottom: 12px; }
+
+.mix-section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.mix-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.mix-body { padding: 0 14px 14px; }
+.mix-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.mix-tools select { flex: 1; min-width: 150px; }
+.mix-tools button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+}
+.mix-tools .btn-save-mix { background: #2e6b1e; }
+
+.food-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--panel-alt);
+  flex-wrap: wrap;
+}
+.food-name { flex: 1; min-width: 140px; }
+.food-controls { display: flex; align-items: center; gap: 4px; }
+.food-controls button {
+  width: 2rem; height: 2rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-alt);
+  font-weight: 700;
+}
+.food-controls .btn-remove { background: var(--danger); border-color: var(--danger); color: #fff; }
+.food-controls input { width: 76px; text-align: center; }
+.food-adder { display: flex; gap: 6px; margin-top: 10px; }
+.food-adder select { flex: 1; min-width: 140px; }
+.food-adder button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0 0.9rem;
+  font-weight: 700;
+}
+
+/* ---------- lists (foods & mixes) ---------- */
+.list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.list-item:nth-child(even) { background: var(--panel-alt); }
+.list-item h3 { margin: 0; font-size: 1rem; }
+.list-item small { color: var(--muted); }
+.list-item .row-btns { display: flex; gap: 6px; }
+.list-item .row-btns button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 0.35rem 0.7rem;
+}
+.list-item .row-btns .btn-del { background: var(--danger); border-color: var(--danger); color: #fff; }
+#food-filter, #mix-filter { width: 100%; margin-bottom: 12px; }
+
+/* ---------- shopping ---------- */
+.shopping-date { display: flex; gap: 10px; flex-wrap: wrap; }
+.shopping-date label { flex: 1; min-width: 140px; font-weight: 600; }
+.shopping-date input { width: 100%; margin-top: 4px; }
+.shop-group h3 { margin: 16px 0 6px; color: var(--accent-dark); }
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+}
+.checkbox-item input[type="number"] { width: 76px; text-align: center; }
+.checkbox-item input[type="checkbox"] { width: 1.2rem; height: 1.2rem; }
+.shop-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+/* ---------- modal & forms ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(36, 27, 53, 0.45);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px var(--gutter);
+  z-index: 50;
+  overflow-y: auto;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: 20px;
+  width: 100%;
+  max-width: 520px;
+}
+.modal h3 { margin-top: 0; }
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-weight: 600; margin-bottom: 4px; }
+.form-group input, .form-group select { width: 100%; }
+.mix-food-row, .mix-add-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.mix-food-row select, .mix-add-row select { flex: 1; min-width: 120px; }
+.mix-food-row input, .mix-add-row input { width: 72px; text-align: center; }
+.mix-food-row .unit-label, .mix-add-row .unit-label {
+  min-width: 40px;
+  text-align: center;
+  background: var(--panel-alt);
+  border-radius: 8px;
+  padding: 0.45rem 0.2rem;
+}
+.mix-food-row button, .mix-add-row button {
+  border: none;
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+  color: #fff;
+  background: var(--accent);
+}
+.mix-food-row button { background: var(--danger); }
+.mix-totals { font-weight: 600; margin-top: 8px; }
