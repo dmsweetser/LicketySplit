@@ -61,6 +61,40 @@ test('share + install: the day-picture share and the PWA install option exist', 
   assert.match(appJs, /beforeinstallprompt/);
 });
 
+test('install section: one container wraps the heading, note and button', () => {
+  // So the section can be shown/hidden as a unit, the three
+  // pieces live inside <div id="install-section">, which sits
+  // between the format setting and the Account heading.
+  const open = html.indexOf('id="install-section"');
+  assert.ok(open !== -1, 'install-section container exists');
+  const section = html.slice(open, html.indexOf('<h2>Account</h2>'));
+  assert.match(section, /<h2>Install the app<\/h2>/);
+  assert.match(section, /id="install-note"/);
+  assert.match(section, /id="install-app"/);
+});
+
+test('install section: hidden when the app runs as the installed PWA', () => {
+  // Daniel, Dec 31, 2026: opened from the installed PWA, the
+  // install link must not show at all. The shipped script
+  // decides it with the standalone test (display-mode media
+  // query or iOS's navigator.standalone), applies it during
+  // load, follows live display-mode changes, and hides the
+  // section once an install completes.
+  const appJs = fs.readFileSync(path.join(pub, 'js', 'app.js'), 'utf8');
+  assert.match(appJs, /window\.matchMedia\('\(display-mode: standalone\)'\)/);
+  assert.match(appJs, /window\.navigator\.standalone === true/);
+  assert.match(appJs, /\$\('install-section'\)\.hidden =/);
+  assert.match(appJs, /standaloneQuery\.addEventListener\('change', updateInstallSection\)/);
+  assert.match(
+    appJs,
+    /window\.addEventListener\('appinstalled', \(\) => \{\n  installPromptEvent = null;\n  \$\('install-note'\)\.textContent = 'LicketySplit is installed on this device\.';\n  updateInstallSection\(\);\n\}\);/
+  );
+});
+
+test('sw: the shell version is v9 (install-section hide)', () => {
+  assert.match(sw, /const SHELL_VERSION = 'v9';/);
+});
+
 test('splash + icons: the logo is the loading screen and the PWA icon', () => {
   const appJs = fs.readFileSync(path.join(pub, 'js', 'app.js'), 'utf8');
   const manifest = fs.readFileSync(path.join(pub, 'manifest.webmanifest'), 'utf8');

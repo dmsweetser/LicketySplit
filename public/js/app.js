@@ -1058,15 +1058,38 @@ $('opt-format').addEventListener('change', async (e) => {
    option to download the PWA on mobile"). Chrome/Android fire
    beforeinstallprompt — keep the event and offer it from the
    button. Where the browser never offers it (iOS Safari), the
-   button explains the manual route for the device at hand. */
+   button explains the manual route for the device at hand.
+   Opened FROM the installed app, though, the whole section has
+   nothing left to offer — it only ever said "Already
+   installed" — so it is hidden outright in that state
+   (Daniel, Dec 31, 2026: "when you have installed as a pwa
+   that link doesn't show when you load the pwa"). */
 let installPromptEvent = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   installPromptEvent = e;
 });
+
+/* The standalone test is the one the install button's click
+   handler uses below: a standalone display mode, or iOS's
+   navigator.standalone. Decided here, during script load,
+   before init() shows any view — no flash of the section. */
+const standaloneQuery = window.matchMedia('(display-mode: standalone)');
+function updateInstallSection() {
+  $('install-section').hidden =
+    standaloneQuery.matches || window.navigator.standalone === true;
+}
+updateInstallSection();
+if (typeof standaloneQuery.addEventListener === 'function') {
+  standaloneQuery.addEventListener('change', updateInstallSection);
+} else if (typeof standaloneQuery.addListener === 'function') {
+  standaloneQuery.addListener(updateInstallSection); // older Safari
+}
+
 window.addEventListener('appinstalled', () => {
   installPromptEvent = null;
   $('install-note').textContent = 'LicketySplit is installed on this device.';
+  updateInstallSection();
 });
 $('install-app').addEventListener('click', async () => {
   if (installPromptEvent) {
