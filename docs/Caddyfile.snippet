@@ -1,10 +1,20 @@
-# Caddy block for LicketySplit — IN USE since Dec 28, 2026, in
-# the droplet's shared Caddyfile (kept on the box as
-# /root/Caddyfile.r65.keep). The app has no domain of its own yet,
-# so it answers on the sslip.io name for the droplet IP — a real
-# hostname, so Caddy holds a real Let's Encrypt certificate.
-# When the app gets its own domain, add (or swap in) the same
-# block with that name; see docs/MAINTENANCE.md §6.
+# Caddy blocks for LicketySplit — IN USE, in the droplet's shared
+# Caddyfile (/opt/mycash/Caddyfile). The app's home is its own
+# domain, licketysplitapp.com (bought on Namecheap, hooked up
+# Dec 31, 2026): www redirects permanently to the bare domain so
+# the app has exactly one origin, and Caddy holds Let's Encrypt
+# certificates for both names. The sslip.io block from the first
+# deployment (Dec 28, 2026) stays as a fallback name for the same
+# app. See docs/MAINTENANCE.md §6.
+#
+# www.licketysplitapp.com {
+#   redir https://licketysplitapp.com{uri} permanent
+# }
+#
+# licketysplitapp.com {
+#   encode zstd gzip
+#   reverse_proxy licketysplit-app-1:8080
+# }
 #
 # 162-243-226-59.sslip.io {
 #   encode zstd gzip

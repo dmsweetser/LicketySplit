@@ -164,36 +164,49 @@ spec — make them pass before anything ships.
 **The app is live** (since Dec 28, 2026) on the **UsefulThings
 droplet** (162.243.226.59), sharing the host with MyCashDot as
 its own compose project in `/opt/licketysplit`, behind the shared
-Caddy. It has **no domain of its own yet**, so it answers at:
+Caddy. Its home is its own domain (Daniel bought it on Namecheap,
+hooked up Dec 31, 2026):
 
-**https://162-243-226-59.sslip.io**
+**https://licketysplitapp.com**
 
-— an sslip.io hostname that resolves to the droplet's IP. Because
-it is a real hostname, Caddy holds a real Let's Encrypt
-certificate for it, the session cookies are Secure, and the PWA
-installs — everything behaves exactly as it will on a real
-domain. Its `.env` on the box uses a `MAIL_FROM` on the
-mycashdot.com domain (already verified in Resend for MyCashDot);
-codes send from `LicketySplit <no-reply@mycashdot.com>`.
+— A records for `@` and `www` point at `162.243.226.59`;
+`www.licketysplitapp.com` redirects permanently to the bare
+domain, so the app has exactly one origin. Caddy holds Let's
+Encrypt certificates for both names. The old sslip.io name,
+**https://162-243-226-59.sslip.io**, still answers too — it is
+kept as a fallback name for the same app (its Caddy block stays).
+The app itself never had any coupling to the old name: no host
+names in the code, host-only cookies, and `APP_BASE_URL` is used
+only to decide the HTTPS browser directives. Its `.env` on the
+box uses a `MAIL_FROM` on the mycashdot.com domain (already
+verified in Resend for MyCashDot); codes send from
+`LicketySplit <no-reply@mycashdot.com>`. (Moving `MAIL_FROM` onto
+licketysplitapp.com is possible but optional — the domain would
+first need verifying in Resend with its SPF/DKIM records.)
 
 The one-time shared-host setup is already done: the external
 Docker network `usefulthings` exists, MyCashDot's Caddy is
 attached to it (MyCashDot's `docs/OPERATIONS.md` records the
-state, and the droplet keeps the current compose/Caddyfile as
-`/root/compose.r65.keep` and `/root/Caddyfile.r65.keep`).
+state, and the droplet keeps dated backup copies of the shared
+compose/Caddyfile in `/root/` as `*.keep` files — the one taken
+just before the domain hookup is
+`/root/Caddyfile.lickety-domain.keep`).
 
-**When the app gets its own domain**, the change is small:
+**How the domain hookup was done** (Dec 31, 2026 — the same steps
+would serve any future rename):
 
-1. **DNS**: point the domain (A record) at `162.243.226.59` and
-   wait for it to resolve.
-2. **Caddy**: in the droplet's Caddyfile, replace the
-   `162-243-226-59.sslip.io` block's name with the domain (the
-   block in `docs/Caddyfile.snippet` is the shape), validate
-   (`caddy validate`), reload. Caddy fetches the new certificate
-   itself. Keep the sslip block too if you want both names to work.
-3. **`.env`**: set `APP_BASE_URL=https://<domain>` and restart the
-   app (`docker compose up -d`). Optionally verify the new domain
-   in Resend and move `MAIL_FROM` onto it the same way.
+1. **DNS**: point the domain's A records (`@` and `www`) at
+   `162.243.226.59` and wait for them to resolve.
+2. **Caddy**: in the droplet's Caddyfile, add a block for the
+   domain plus a `www` redirect block (the blocks in
+   `docs/Caddyfile.snippet` are the shape), keeping the sslip.io
+   block, validate (`caddy validate`), reload. Caddy fetches the
+   new certificates itself — allow it a few minutes after DNS
+   lands; if the first attempts raced ahead of propagation and
+   it goes quiet, restarting the Caddy container restarts the
+   certificate jobs.
+3. **`.env`**: set `APP_BASE_URL=https://licketysplitapp.com` and
+   recreate the app (`docker compose up -d`).
 4. **Verify**: `/healthz`, the sign-in page, a real code email,
    the PWA install — and that mycashdot.com still answers.
 
