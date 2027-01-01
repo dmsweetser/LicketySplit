@@ -91,8 +91,8 @@ test('install section: hidden when the app runs as the installed PWA', () => {
   );
 });
 
-test('sw: the shell version is v9 (install-section hide)', () => {
-  assert.match(sw, /const SHELL_VERSION = 'v9';/);
+test('sw: the shell version is v10 (shorter splash)', () => {
+  assert.match(sw, /const SHELL_VERSION = 'v10';/);
 });
 
 test('splash + icons: the logo is the loading screen and the PWA icon', () => {
@@ -103,7 +103,7 @@ test('splash + icons: the logo is the loading screen and the PWA icon', () => {
   assert.match(html, /id="splash"/);
   assert.match(html, /class="splash-logo" src="\/icons\/logo\.svg"/);
   assert.match(appJs, /function hideSplash/);
-  assert.match(appJs, /SPLASH_MIN_MS = 2500/);
+  assert.match(appJs, /SPLASH_MIN_MS = 1500/);
   // Home icon: the SVG itself is a manifest icon, backed by PNG
   // renders of the same artwork (real files, not placeholders).
   assert.match(manifest, /\/icons\/logo\.svg/);

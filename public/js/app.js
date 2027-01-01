@@ -74,7 +74,7 @@ const qty = (n) => F.translateQuantity(n, state.format);
    actually registers instead of flashing past. A timer
    force-hides it as a backstop so no failure can ever trap the
    user behind it. */
-const SPLASH_MIN_MS = 2500;
+const SPLASH_MIN_MS = 1500;
 const splashStart = Date.now();
 let splashHidden = false;
 let splashTimer = null;
